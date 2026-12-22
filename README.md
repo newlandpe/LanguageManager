@@ -48,7 +48,7 @@ LanguageManager provides the following commands for managing languages on your s
 | `languagemanager.command.setlang` | Allows players to set their language | `true` |
 | `languagemanager.command.mylang` | Allows players to view their current language | `true` |
 | `languagemanager.command.listlangs` | Allows players to list available languages | `true` |
-| `languagemanager.command.base` | Allows usage of the `/langmanager` command | `op` |
+| `languagemanager.command.base` | Allows usage of the `/langmanager` command | `true` |
 | `languagemanager.command.help` | Allows usage of the `/langmanager help` command | `true` |
 | `languagemanager.command.reload` | Allows usage of the `/langmanager reload` command | `op` |
 | `languagemanager.command.setdefault` | Allows usage of the `/langmanager setdefault` command | `op` |
