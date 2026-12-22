@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\LanguageManager;
+namespace Newlandpe\LanguageManager;
 
-use ChernegaSergiy\Language\LocaleResolverInterface;
+use Newlandpe\Language\LocaleResolverInterface;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
 

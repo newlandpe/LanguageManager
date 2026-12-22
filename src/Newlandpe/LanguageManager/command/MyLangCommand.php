@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\LanguageManager\command;
+namespace Newlandpe\LanguageManager\command;
 
-use ChernegaSergiy\LanguageManager\Main;
+use Newlandpe\LanguageManager\Main;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginOwned;
 use pocketmine\utils\TextFormat as TF;
 
-class ListLangsCommand extends Command implements PluginOwned {
+class MyLangCommand extends Command implements PluginOwned {
 
     private Main $plugin;
 
     public function __construct(Main $plugin) {
-        parent::__construct("listlangs", "List available languages.", "/listlangs");
-        $this->setPermission("languagemanager.command.listlangs");
+        parent::__construct("mylang", "Show your current language.", "/mylang");
+        $this->setPermission("languagemanager.command.mylang");
         $this->plugin = $plugin;
     }
 
@@ -27,11 +27,8 @@ class ListLangsCommand extends Command implements PluginOwned {
             return true;
         }
 
-        $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.listlangs.header"));
-        $knownLocales = $this->plugin->getLanguageHub()->getKnownLocales();
-        foreach ($knownLocales as $locale) {
-            $sender->sendMessage(TF::GREEN . "- " . $locale);
-        }
+        $locale = $this->plugin->getPlayerLanguageConfig()->get($sender->getName(), $sender->getLocale());
+        $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.mylang.current", ["locale" => $locale]));
         return true;
     }
 

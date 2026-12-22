@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\LanguageManager;
+namespace Newlandpe\LanguageManager;
 
-use ChernegaSergiy\Language\Language;
-use ChernegaSergiy\Language\LanguageHub;
-use ChernegaSergiy\Language\PluginTranslator;
-use ChernegaSergiy\Language\TranslatorInterface;
-use ChernegaSergiy\LanguageManager\command\LangManagerCommand;
-use ChernegaSergiy\LanguageManager\command\ListLangsCommand;
-use ChernegaSergiy\LanguageManager\command\MyLangCommand;
-use ChernegaSergiy\LanguageManager\command\SetLangCommand;
+use Newlandpe\Language\Language;
+use Newlandpe\Language\LanguageHub;
+use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
+use Newlandpe\LanguageManager\command\LangManagerCommand;
+use Newlandpe\LanguageManager\command\ListLangsCommand;
+use Newlandpe\LanguageManager\command\MyLangCommand;
+use Newlandpe\LanguageManager\command\SetLangCommand;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Config;
 

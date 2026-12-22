@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace ChernegaSergiy\LanguageManager\command;
+namespace Newlandpe\LanguageManager\command;
 
-use ChernegaSergiy\LanguageManager\Main;
+use Newlandpe\LanguageManager\Main;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
