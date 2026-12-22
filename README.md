@@ -78,10 +78,10 @@ Here is an example of how to use `libLanguage` in your plugin, which will automa
 
 namespace YourPlugin;
 
-use ChernegaSergiy\Language\Language;
-use ChernegaSergiy\Language\LanguageHub;
-use ChernegaSergiy\Language\PluginTranslator;
-use ChernegaSergiy\Language\TranslatorInterface;
+use Newlandpe\Language\Language;
+use Newlandpe\Language\LanguageHub;
+use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\plugin\PluginBase;
