@@ -28,31 +28,18 @@ The plugin generates a `config.yml` file in `plugin_data/LanguageManager/` upon 
 
 Language files are located in `plugin_data/LanguageManager/languages/`. You can modify existing language files or add new ones.
 
-## Commands
+## Commands & Permissions
 
-LanguageManager provides the following commands for managing languages on your server:
-
-- `/setlang <locale>`: Set your preferred language.
-- `/mylang`: Show your current language.
-- `/listlangs`: List all available languages.
-- `/langmanager <subcommand>`: Main command for LanguageManager plugin, offering administrative functionalities.
-  - `help`: Show this help guide.
-  - `reload`: Reloads the plugin's configuration and language files.
-  - `set <player> <locale>`: Sets a specific player's preferred language.
-  - `setdefault <locale>`: Sets the default server language.
-
-### Permissions
-
-| Permission | Description | Default |
-| --- | --- | --- |
-| `languagemanager.command.setlang` | Allows players to set their language | `true` |
-| `languagemanager.command.mylang` | Allows players to view their current language | `true` |
-| `languagemanager.command.listlangs` | Allows players to list available languages | `true` |
-| `languagemanager.command.base` | Allows usage of the `/langmanager` command | `true` |
-| `languagemanager.command.help` | Allows usage of the `/langmanager help` command | `true` |
-| `languagemanager.command.reload` | Allows usage of the `/langmanager reload` command | `op` |
-| `languagemanager.command.setdefault` | Allows usage of the `/langmanager setdefault` command | `op` |
-| `languagemanager.command.set` | Allows usage of the `/langmanager set` command | `op` |
+| Command | Permission | Default | Description |
+| --- | --- | --- | --- |
+| `/setlang <locale>` | `languagemanager.command.setlang` | `true` | Set your preferred language. |
+| `/mylang` | `languagemanager.command.mylang` | `true` | Show your current language. |
+| `/listlangs` | `languagemanager.command.listlangs` | `true` | List all available languages. |
+| `/langmanager` | `languagemanager.command.base` | `true` | Main command for LanguageManager (shows help when no subcommand is given). |
+| `/langmanager help` | `languagemanager.command.help` | `true` | Show the LanguageManager help guide. |
+| `/langmanager reload` | `languagemanager.command.reload` | `op` | Reload the plugin's configuration and language files. |
+| `/langmanager set <player> <locale>` | `languagemanager.command.set` | `op` | Set a specific player's preferred language. |
+| `/langmanager setdefault <locale>` | `languagemanager.command.setdefault` | `op` | Set the default server language. |
 
 ## Adding a New Language
 
