@@ -12,6 +12,7 @@ command.unknown_subcommand: "Unknown subcommand: %subcommand%."
 command.help.header: "--- LanguageManager Help ---"
 command.help.description: "Show this help guide."
 command.reload.description: "Reloads the plugin's configuration and language files."
+command.reload.success: "Configuration and language files reloaded."
 command.setdefault.description: "Sets the default server language."
 command.set.description: "Sets a player's preferred language."
 

@@ -22,6 +22,10 @@ class SetLangCommand extends Command implements PluginOwned {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): bool {
+        if (!$this->testPermission($sender)) {
+            return true;
+        }
+
         if (!$sender instanceof Player) {
             $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.player_only"));
             return true;
@@ -32,15 +36,14 @@ class SetLangCommand extends Command implements PluginOwned {
             return true;
         }
 
-        $newLocale = $args[0];
-        if (!in_array($newLocale, $this->plugin->getLanguageHub()->getKnownLocales())) {
-            $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.setlang.invalid_locale", ["locale" => $newLocale]));
+        $canonical = $this->plugin->resolveLocaleName($args[0]);
+        if ($canonical === null) {
+            $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.setlang.invalid_locale", ["locale" => $args[0]]));
             return true;
         }
 
-        $this->plugin->getPlayerLanguageConfig()->set($sender->getName(), $newLocale);
-        $this->plugin->getPlayerLanguageConfig()->save();
-        $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.setlang.success", ["locale" => $newLocale]));
+        $this->plugin->setPlayerLocale($sender, $canonical);
+        $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.setlang.success", ["locale" => $canonical]));
         return true;
     }
 

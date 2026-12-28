@@ -22,12 +22,16 @@ class MyLangCommand extends Command implements PluginOwned {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): bool {
+        if (!$this->testPermission($sender)) {
+            return true;
+        }
+
         if (!$sender instanceof Player) {
             $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.player_only"));
             return true;
         }
 
-        $locale = $this->plugin->getPlayerLanguageConfig()->get($sender->getName(), $sender->getLocale());
+        $locale = $this->plugin->getPlayerLocale($sender);
         $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.mylang.current", ["locale" => $locale]));
         return true;
     }

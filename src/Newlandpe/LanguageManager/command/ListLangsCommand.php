@@ -7,7 +7,6 @@ namespace Newlandpe\LanguageManager\command;
 use Newlandpe\LanguageManager\Main;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
-use pocketmine\player\Player;
 use pocketmine\plugin\PluginOwned;
 use pocketmine\utils\TextFormat as TF;
 
@@ -22,14 +21,12 @@ class ListLangsCommand extends Command implements PluginOwned {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): bool {
-        if (!$sender instanceof Player) {
-            $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.player_only"));
+        if (!$this->testPermission($sender)) {
             return true;
         }
 
         $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.listlangs.header"));
-        $knownLocales = $this->plugin->getLanguageHub()->getKnownLocales();
-        foreach ($knownLocales as $locale) {
+        foreach ($this->plugin->getAvailableLocales() as $locale) {
             $sender->sendMessage(TF::GREEN . "- " . $locale);
         }
         return true;

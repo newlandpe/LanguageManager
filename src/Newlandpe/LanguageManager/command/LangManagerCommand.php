@@ -7,7 +7,6 @@ namespace Newlandpe\LanguageManager\command;
 use Newlandpe\LanguageManager\Main;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
-use pocketmine\player\Player;
 use pocketmine\plugin\PluginOwned;
 use pocketmine\utils\TextFormat as TF;
 
@@ -22,7 +21,15 @@ class LangManagerCommand extends Command implements PluginOwned {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args): bool {
+        if (!$this->testPermission($sender)) {
+            return true;
+        }
+
         if (count($args) < 1) {
+            if (!$sender->hasPermission("languagemanager.command.help")) {
+                $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.no_permission"));
+                return true;
+            }
             $this->sendHelp($sender);
             return true;
         }
@@ -31,6 +38,10 @@ class LangManagerCommand extends Command implements PluginOwned {
 
         switch ($subcommand) {
             case "help":
+                if (!$sender->hasPermission("languagemanager.command.help")) {
+                    $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.no_permission"));
+                    return true;
+                }
                 $this->sendHelp($sender);
                 break;
 
@@ -39,8 +50,11 @@ class LangManagerCommand extends Command implements PluginOwned {
                     $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.no_permission"));
                     return true;
                 }
-                $this->plugin->reloadConfig();
-                $this->plugin->onEnable(); 
+                if (!$this->plugin->reload()) {
+                    $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "plugin.no_languages_loaded"));
+                    $this->plugin->getServer()->getPluginManager()->disablePlugin($this->plugin);
+                    return true;
+                }
                 $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.reload.success"));
                 break;
 
@@ -53,15 +67,13 @@ class LangManagerCommand extends Command implements PluginOwned {
                     $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.setdefault.usage"));
                     return true;
                 }
-                $newLocale = $args[0];
-                if (!in_array($newLocale, $this->plugin->getLanguageHub()->getKnownLocales())) {
-                    $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.setdefault.invalid_locale", ["locale" => $newLocale]));
+                $canonical = $this->plugin->resolveLocaleName($args[0]);
+                if ($canonical === null) {
+                    $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.setdefault.invalid_locale", ["locale" => $args[0]]));
                     return true;
                 }
-                $this->plugin->getConfig()->set("default-language", $newLocale);
-                $this->plugin->getConfig()->save();
-                $this->plugin->getLanguageHub()->setDefaultLocale($this->plugin, $newLocale); // Set default locale in LanguageHub
-                $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.setdefault.success", ["locale" => $newLocale]));
+                $this->plugin->setDefaultLocale($canonical);
+                $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.setdefault.success", ["locale" => $canonical]));
                 break;
 
             case "set":
@@ -80,14 +92,14 @@ class LangManagerCommand extends Command implements PluginOwned {
                     $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.player_not_found", ["player" => $playerName]));
                     return true;
                 }
-                if (!in_array($locale, $this->plugin->getLanguageHub()->getKnownLocales())) {
+                $canonical = $this->plugin->resolveLocaleName($locale);
+                if ($canonical === null) {
                     $sender->sendMessage(TF::RED . $this->plugin->getTranslator()->translateFor($sender, "command.set.invalid_locale", ["locale" => $locale]));
                     return true;
                 }
-                $this->plugin->getPlayerLanguageConfig()->set($targetPlayer->getName(), $locale);
-                $this->plugin->getPlayerLanguageConfig()->save();
-                $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.set.success", ["player" => $targetPlayer->getName(), "locale" => $locale]));
-                $targetPlayer->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($targetPlayer, "command.set.player_message", ["locale" => $locale]));
+                $this->plugin->setPlayerLocale($targetPlayer, $canonical);
+                $sender->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($sender, "command.set.success", ["player" => $targetPlayer->getName(), "locale" => $canonical]));
+                $targetPlayer->sendMessage(TF::GREEN . $this->plugin->getTranslator()->translateFor($targetPlayer, "command.set.player_message", ["locale" => $canonical]));
                 break;
 
             default:

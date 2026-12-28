@@ -12,6 +12,7 @@ command.unknown_subcommand: "Невідома підкоманда: %subcommand%
 command.help.header: "--- Довідка LanguageManager ---"
 command.help.description: "Показати цю довідку."
 command.reload.description: "Перезавантажує конфігурацію плагіна та мовні файли."
+command.reload.success: "Конфігурацію та мовні файли перезавантажено."
 command.setdefault.description: "Встановлює мову сервера за замовчуванням."
 command.set.description: "Встановлює бажану мову гравця."
 
