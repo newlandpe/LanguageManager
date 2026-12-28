@@ -1,6 +1,6 @@
 # LanguageManager
 
-[![Poggit CI](https://poggit.pmmp.io/ci.shield/newlandpe/LanguageManager/LanguageManager)](https://poggit.pmmp.io/ci/newlandpe/LanguageManager/LanguageManager)
+[![Build](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml)
 
 A comprehensive language management plugin for PocketMine-MP, built upon the [libLanguage](https://github.com/newlandpe/libLanguage) virion, designed to provide a centralized and extensible solution for handling multi-language support across your server. This plugin allows other plugins to easily integrate and utilize a unified language system.
 
@@ -15,8 +15,8 @@ A comprehensive language management plugin for PocketMine-MP, built upon the [li
 
 ## Installation
 
-1. Download the latest stable version of LanguageManager from [Poggit CI](https://poggit.pmmp.io/ci/newlandpe/LanguageManager/LanguageManager) (or your preferred download source).
-2. Place the `LanguageManager.phar` file into the `plugins/` folder of your PocketMine-MP server.
+1. Download `LanguageManager.phar` from the [Build workflow artifacts](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml) or the [Releases page](https://github.com/newlandpe/LanguageManager/releases).
+2. Place `LanguageManager.phar` into the `plugins/` folder of your PocketMine-MP server.
 3. Restart your server.
 
 ## Configuration
@@ -54,25 +54,39 @@ If you use an invalid locale for the filename, the server will not crash. Instea
 
 ## Integration with Other Plugins
 
-LanguageManager provides a global translation scope for any plugin using the `libLanguage` virion. Plugins using `libLanguage` do **not** need to explicitly depend on LanguageManager.
+Because virions are shaded per PHAR, each plugin keeps its own isolated translations (there is no global translation hub or cross-plugin translation fallback).
 
-The `libLanguage` API provides translation isolation between plugins, meaning you never have to worry about translation key conflicts. If a translation is not found within your own plugin's scope, `libLanguage` will automatically fall back to `LanguageManager`'s translations (if LanguageManager is installed and enabled).
+### Automatic Integration (`libLanguage`)
 
-Here is an example of how to use `libLanguage` in your plugin, which will automatically benefit from LanguageManager's global translations:
+Plugins built with `libLanguage` that use the default locale resolver (`DefaultLocaleResolver`, i.e. passing `null` as `$localeResolver` to `PluginTranslator`) automatically respect each player's `/setlang` preference whenever `LanguageManager` is installed and enabled. No extra code or dependency declaration is required.
+
+### Explicit Shading-Safe API
+
+When you need to integrate directly with `LanguageManager` from another plugin (for example, with a custom locale resolver or to query available locales), use its shading-safe methods on `Newlandpe\LanguageManager\Main` — they only accept and return standard PHP / PocketMine-MP types:
+
+- `getPlayerLocale(Player $player): string` — returns the player's saved locale, or falls back to `$player->getLocale()`.
+- `setPlayerLocale(Player $player, string $locale): bool` — saves a player's locale if it matches a loaded locale (case-insensitive).
+- `getAvailableLocales(): string[]` — returns the list of locales loaded by `LanguageManager`.
+- `getDefaultLocale(): string` — returns the active default server locale.
+- `setDefaultLocale(string $locale): bool` — updates `default-language` in `config.yml` and reloads translations.
+- `hasLocale(string $locale): bool` / `resolveLocaleName(string $locale): ?string` — checks or canonicalizes a locale name.
+
+> [!NOTE]
+> `Main` also implements `Newlandpe\Language\LocaleProvider` (`getLocaleResolver()`), but because shaded virion interfaces differ across PHARs, cross-plugin callers should wrap `getPlayerLocale(Player)` in their own `LocaleResolverInterface` implementation rather than passing `getLocaleResolver()` directly.
 
 ```php
 <?php
 
 namespace YourPlugin;
 
-use Newlandpe\Language\Language;
-use Newlandpe\Language\LanguageHub;
+use Newlandpe\Language\LocaleResolverInterface;
 use Newlandpe\Language\PluginTranslator;
 use Newlandpe\Language\TranslatorInterface;
+use Newlandpe\LanguageManager\Main as LanguageManagerMain;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
-use pocketmine\utils\Config;
 
 class YourPlugin extends PluginBase implements Listener {
 
@@ -80,35 +94,34 @@ class YourPlugin extends PluginBase implements Listener {
 
     public function onEnable(): void {
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
-
-        // Load your plugin's translations
         $this->saveResource("languages/en_US.yml");
-        $languages = [];
-        $languageDir = $this->getDataFolder() . 'languages/';
-        $languageFiles = glob($languageDir . "*.yml");
-        foreach ($languageFiles as $file) {
-            $locale = basename($file, ".yml");
-            $translations = (new Config($file, Config::YAML))->getAll();
-            $languages[] = new Language($locale, $translations);
-        }
 
-        // Get the best available LocaleResolver from the LanguageHub
-        $localeResolver = LanguageHub::getInstance()->getLocaleResolver();
+        $manager = $this->getServer()->getPluginManager()->getPlugin("LanguageManager");
+        $resolver = ($manager instanceof LanguageManagerMain && $manager->isEnabled())
+            ? new class($manager) implements LocaleResolverInterface {
+                public function __construct(private LanguageManagerMain $manager) {}
 
-        // Initialize your PluginTranslator instance
-        $this->translator = new PluginTranslator($this, $languages, $localeResolver, "en_US");
+                public function resolve(Player $player): string {
+                    return $this->manager->getPlayerLocale($player);
+                }
+            }
+            : null;
+
+        $this->translator = PluginTranslator::fromDirectory(
+            $this,
+            $this->getDataFolder() . "languages",
+            $resolver,
+            "en_US"
+        );
     }
 
     public function onPlayerJoin(PlayerJoinEvent $event): void {
         $player = $event->getPlayer();
-
-        // Translate for a CommandSender (Player or Console)
-        $welcomeMessage = $this->translator->translateFor(
+        $player->sendMessage($this->translator->translateFor(
             $player,
             "myplugin.welcome.message",
             ["player" => $player->getName()]
-        );
-        $player->sendMessage($welcomeMessage);
+        ));
     }
 }
 ```
