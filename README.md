@@ -15,6 +15,8 @@ A comprehensive language management plugin for PocketMine-MP, built upon the [li
 
 ## Installation
 
+Follow these quick steps to install LanguageManager on your PocketMine-MP server:
+
 1. Download `LanguageManager.phar` from the [Build workflow artifacts](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml) or the [Releases page](https://github.com/newlandpe/LanguageManager/releases).
 2. Place `LanguageManager.phar` into the `plugins/` folder of your PocketMine-MP server.
 3. Restart your server.
