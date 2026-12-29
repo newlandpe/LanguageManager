@@ -1,6 +1,4 @@
-# <img src=".github/logo.png" align="right" width="128" alt="LanguageManager logo">LanguageManager
-
-[![Build](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml)
+# <img src=".github/logo.png" align="right" width="128" alt="LanguageManager logo">LanguageManager [![Build](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml)
 
 A comprehensive language management plugin for PocketMine-MP, built upon the [libLanguage](https://github.com/newlandpe/libLanguage) virion, designed to provide a centralized and extensible solution for handling multi-language support across your server. This plugin allows other plugins to easily integrate and utilize a unified language system.
 
