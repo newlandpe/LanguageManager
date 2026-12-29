@@ -1,3 +1,5 @@
+<img src=".github/logo.png" align="right" width="128" alt="LanguageManager logo">
+
 # LanguageManager
 
 [![Build](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/newlandpe/LanguageManager/actions/workflows/build.yml)
